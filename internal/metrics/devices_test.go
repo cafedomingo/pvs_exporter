@@ -82,10 +82,11 @@ func TestDevices(t *testing.T) {
 }
 
 func TestDevicesOmitsMissingReadings(t *testing.T) {
-	devices := map[string][]pvs.Device{"meter": {{"sn": "M0", "p3phsumKw": "N/A", "msmtEps": ""}}}
+	devices := map[string][]pvs.Device{"meter": {{"sn": "M0", "p3phsumKw": "N/A", "msmtEps": "2026-10-14T08:25:00Z"}}}
 
-	if got := Devices(devices); len(got) != 0 {
-		t.Errorf("Devices = %v, want none", got)
+	got := Devices(devices)
+	if len(got) != 1 || got[0].Name != "pvs_meter_last_report_timestamp_seconds" {
+		t.Errorf("Devices = %v, want only the report time", got)
 	}
 }
 
