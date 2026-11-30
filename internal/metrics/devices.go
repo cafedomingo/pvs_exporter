@@ -1,16 +1,22 @@
 package metrics
 
 import (
+	"log/slog"
 	"slices"
 
 	"github.com/cafedomingo/pvs_exporter/v2/internal/pvs"
 )
 
 // Devices returns the samples for every device, by kind and then index.
+// Devices without a measurement time are skipped.
 func Devices(devices map[string][]pvs.Device) []Sample {
 	var out []Sample
 	for _, kind := range deviceKinds {
 		for _, d := range devices[kind] {
+			if _, ok := reportTime(d[pvs.ReportTimeParam]); !ok {
+				slog.Info("skipping a device without a measurement time", "kind", kind, "serial", d[pvs.SerialParam])
+				continue
+			}
 			id := []Label{{"serial", d[pvs.SerialParam]}, {"model", text(d[pvs.ModelParam])}}
 			out = appendFields(out, deviceFields[kind], d, id)
 			if info, ok := deviceInfo[kind]; ok {

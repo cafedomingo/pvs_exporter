@@ -89,6 +89,18 @@ func TestDevicesOmitsMissingReadings(t *testing.T) {
 	}
 }
 
+func TestDevicesOmitsUnmeasuredDevices(t *testing.T) {
+	for _, when := range []string{"", "N/A"} {
+		d := pvs.Device{"sn": "M0", "netLtea3phsumKwh": "0.000000", "freqHz": "0.000000"}
+		if when != "" {
+			d[pvs.ReportTimeParam] = when
+		}
+		if got := Devices(map[string][]pvs.Device{"meter": {d}}); len(got) != 0 {
+			t.Errorf("msmtEps %q: Devices = %v, want none", when, got)
+		}
+	}
+}
+
 // Every param the PVS reported is exported, so nothing it measures is lost.
 func TestDeviceFieldsCoverTheFixture(t *testing.T) {
 	ignored := []string{"sn", "prodMdlNm", "vldFldMsk", "vldFld2Msk"}
