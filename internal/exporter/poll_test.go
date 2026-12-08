@@ -30,6 +30,7 @@ var gateway = map[string]string{
 var meter = map[string]string{
 	"/sys/devices/meter/0/sn":        "FAKE-METER-0",
 	"/sys/devices/meter/0/p3phsumKw": "0.71",
+	"/sys/devices/meter/0/msmtEps":   "2026-10-14T08:25:00Z",
 }
 
 const (

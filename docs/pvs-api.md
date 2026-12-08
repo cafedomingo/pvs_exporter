@@ -73,7 +73,9 @@ and `transfer_switch`. Each device has a serial number `sn`, a model
 minutes, so all devices carry the same `msmtEps` and reading more often
 returns the same measurement. The exporter reads devices every minute so a new
 measurement shows within one. Until the PVS lists a device, for example right
-after a reboot, the match answers 400.
+after a reboot, the match answers 400. Shortly after a reboot it can also
+list a meter without `msmtEps` whose readings, lifetime energy included, are
+all 0; the exporter skips a device whose `msmtEps` is missing or not a time.
 
 Power is in kW, apparent power in kVA, reactive power in kvar, energy in
 kWh, and the rest in V, A, Hz, °C or 0-1. Per-leg values end in `1` or `2`,
