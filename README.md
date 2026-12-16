@@ -114,8 +114,7 @@ GitHub release, and pushes the image to ghcr.io. Go puts the major version in
 the module path, so a new major version also changes it in `go.mod` and every
 import.
 
-## Acknowledgements
+## See also
 
-SunStrong's own [pypvs](https://github.com/SunStrong-Management/pypvs), their
-official Python client for the PVS local API, was the reference for this
-exporter's API client and variable mapping.
+[pypvs](https://github.com/SunStrong-Management/pypvs), SunStrong's official
+Python client for the PVS local API.
