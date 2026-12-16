@@ -117,4 +117,5 @@ import.
 ## See also
 
 [pypvs](https://github.com/SunStrong-Management/pypvs), SunStrong's official
-Python client for the PVS local API.
+Python client for the PVS local API, is the reference for how this exporter
+talks to the PVS.
