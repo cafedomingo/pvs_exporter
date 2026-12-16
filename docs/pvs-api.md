@@ -1,10 +1,10 @@
 # The PVS local API, as pvs_exporter uses it
 
 SunStrong documents the API in
-[pypvs's LocalAPI.md](https://github.com/cafedomingo/pypvs/blob/main/doc/LocalAPI.md),
+[pypvs's LocalAPI.md](https://github.com/SunStrong-Management/pypvs/blob/main/doc/LocalAPI.md),
 with every variable in its
-[PVS5](https://github.com/cafedomingo/pypvs/blob/main/doc/varserver-variables-public-pvs5.csv)
-and [PVS6](https://github.com/cafedomingo/pypvs/blob/main/doc/varserver-variables-public-pvs6.csv)
+[PVS5](https://github.com/SunStrong-Management/pypvs/blob/main/doc/varserver-variables-public-pvs5.csv)
+and [PVS6](https://github.com/SunStrong-Management/pypvs/blob/main/doc/varserver-variables-public-pvs6.csv)
 lists. This page covers the part the exporter uses, and how the PVS behaves
 where those documents are silent.
 

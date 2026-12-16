@@ -113,3 +113,9 @@ the workflow creates it. The workflow tests, builds the binaries onto a
 GitHub release, and pushes the image to ghcr.io. Go puts the major version in
 the module path, so a new major version also changes it in `go.mod` and every
 import.
+
+## See also
+
+[pypvs](https://github.com/SunStrong-Management/pypvs), SunStrong's official
+Python client for the PVS local API, is the reference for how this exporter
+talks to the PVS.
