@@ -14,15 +14,19 @@ import (
 
 // Tunables, set by how fast the PVS's data changes.
 const (
-	defaultListen  = ":9711"
-	coreEvery      = 30 * time.Second // CPU, RAM and uptime move continuously
-	deviceEvery    = time.Minute      // the PVS refreshes all devices every 5 minutes
+	defaultListen = ":9711"
+	coreEvery     = 30 * time.Second // CPU, RAM and uptime move continuously
+	// the PVS measures every device at once, every 5 minutes; reading each
+	// minute shows a new measurement within one
+	deviceEvery    = time.Minute
 	extrasEvery    = 5 * time.Minute
 	requestTimeout = 20 * time.Second
-	liveStall      = 10 * time.Second // the PVS sends a frame every second
-	liveRetry      = 5 * time.Second
-	pushEvery      = 10 * time.Second
-	unsentMax      = time.Hour
+	// the PVS sends a frame every second and never pings, so silence is the
+	// only sign of a dead connection
+	liveStall = 10 * time.Second
+	liveRetry = 5 * time.Second
+	pushEvery = 10 * time.Second
+	unsentMax = time.Hour
 
 	// a poll never runs into the next
 	pollTimeout = coreEvery

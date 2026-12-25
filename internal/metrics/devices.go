@@ -8,7 +8,8 @@ import (
 )
 
 // Devices returns the samples for every device, by kind and then index.
-// Devices without a measurement time are skipped.
+// Devices without a measurement time are skipped: shortly after a reboot the
+// PVS can list a meter without one whose readings are all 0.
 func Devices(devices map[string][]pvs.Device) []Sample {
 	var out []Sample
 	for _, kind := range deviceKinds {
