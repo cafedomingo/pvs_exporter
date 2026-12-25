@@ -7,11 +7,15 @@ linters:
     - govet
     - ineffassign
     - misspell
+    - mnd
     - staticcheck
     - unconvert
     - unused
 
   settings:
+    mnd:
+      ignored-functions:
+        - ^strconv\.
     errcheck:
       exclude-functions:
         # closing without a handshake has nothing worth reporting

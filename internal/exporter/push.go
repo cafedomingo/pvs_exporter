@@ -89,7 +89,7 @@ func (p *pusher) send(ctx context.Context, body []byte) error {
 		return err
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode/100 != 2 {
+	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
 		return fmt.Errorf("push answered %s", resp.Status)
 	}
 	return nil

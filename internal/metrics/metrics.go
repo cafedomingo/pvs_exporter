@@ -9,6 +9,7 @@ const (
 	kilo    = 1000 // kW, kVA, kvar to W, VA, var
 	percent = 0.01
 	minutes = 60
+	tenths  = 10 // flash wear
 )
 
 // field maps one PVS reading to a metric.

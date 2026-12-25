@@ -34,8 +34,8 @@ func reportTime(s string) (float64, bool) {
 // flashWear parses eMMC lifetime used, in hex tenths ("0x02" is 20%), as a
 // ratio.
 func flashWear(s string) (float64, bool) {
-	tenths, err := strconv.ParseUint(text(s), 0, 64)
-	return min(float64(tenths)/10, 1), err == nil
+	n, err := strconv.ParseUint(text(s), 0, 64)
+	return min(float64(n)/tenths, 1), err == nil
 }
 
 // flag parses a varserver boolean: any non-zero number is true.
