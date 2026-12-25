@@ -48,7 +48,7 @@ const (
 	ActiveInterfaceVar = "/sys/info/active_interface"
 	SysTypeVar         = "/sys/info/sys_type" // "PV-only" or "Storage"; "Unknown" until the PVS sets it
 	BackupTimeVar      = "/sys/livedata/backupTimeRemaining"
-	MidStateVar        = "/sys/livedata/midstate"
+	MidStateVar        = "/sys/livedata/midstate" // microgrid interconnect device state
 	BroadbandVar       = "/sys/toggle_cell/broadband_connected"
 	CellVar            = "/sys/toggle_cell/cell_connected"
 	LowDataVar         = "/sys/toggle_cell/low_data_mode"
