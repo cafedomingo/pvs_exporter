@@ -72,7 +72,7 @@ pvs_live_timestamp_seconds{job="pvs"} 101 101000
 func TestPushKeepsFramesUntilAPushSucceeds(t *testing.T) {
 	r, url := newReceiver(t)
 	p := newPusher(Config{PushURL: url})
-	r.status = http.StatusServiceUnavailable
+	r.status = http.StatusOK // VictoriaMetrics' import answers 204; 200 is another endpoint
 	p.add(frame(100, 3.2))
 	p.push(t.Context())
 	p.add(frame(101, 3.3))
