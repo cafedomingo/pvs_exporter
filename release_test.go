@@ -5,6 +5,7 @@ package release_test
 import (
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -38,30 +39,37 @@ func TestReadmeUsesTheModuleMajorVersion(t *testing.T) {
 	}
 }
 
+// list finds pattern's first group in path and splits it on sep.
+func list(t *testing.T, path, pattern, sep string) []string {
+	t.Helper()
+	m := regexp.MustCompile(pattern).FindStringSubmatch(read(t, path))
+	if m == nil {
+		t.Fatalf("%s has no %s", path, pattern)
+	}
+	return slices.Sorted(slices.Values(regexp.MustCompile(sep).Split(m[1], -1)))
+}
+
 // The image's platforms are the binaries the release builds, the README lists
 // and CI builds; a missing binary fails only at release, in the image build.
 func TestPlatformsAgree(t *testing.T) {
-	release := read(t, ".github/workflows/release.yml")
-	m := regexp.MustCompile(`platforms: (\S+)`).FindStringSubmatch(release)
-	if m == nil {
-		t.Fatal("release.yml has no platforms")
-	}
 	var targets, arches, goarches []string
-	for p := range strings.SplitSeq(m[1], ",") {
+	for _, p := range list(t, ".github/workflows/release.yml", `platforms: (\S+)`, ",") {
 		target := strings.TrimPrefix(p, "linux/")
 		targets = append(targets, target)
 		arches = append(arches, strings.ReplaceAll(target, "/", ""))
 		goarch, _, _ := strings.Cut(target, "/")
 		goarches = append(goarches, goarch)
 	}
-	last := len(arches) - 1
-	for path, want := range map[string]string{
-		".github/workflows/release.yml": "for target in " + strings.Join(targets, " ") + ";",
-		".github/workflows/ci.yml":      "for arch in " + strings.Join(goarches, " ") + ";",
-		"README.md":                     "runs on linux " + strings.Join(arches[:last], ", ") + " and " + arches[last] + ".",
+	for _, c := range []struct {
+		path, pattern, sep string
+		want               []string
+	}{
+		{".github/workflows/release.yml", `for target in (.+?);`, " ", targets},
+		{".github/workflows/ci.yml", `for arch in (.+?);`, " ", goarches},
+		{"README.md", `runs on linux (.+?)\.`, ", | and ", arches},
 	} {
-		if !strings.Contains(read(t, path), want) {
-			t.Errorf("%s does not say %q", path, want)
+		if got := list(t, c.path, c.pattern, c.sep); !slices.Equal(got, slices.Sorted(slices.Values(c.want))) {
+			t.Errorf("%s lists %v; the image's platforms are %v", c.path, got, c.want)
 		}
 	}
 }

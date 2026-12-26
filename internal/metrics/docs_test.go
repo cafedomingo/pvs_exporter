@@ -9,7 +9,8 @@ import (
 	"testing"
 )
 
-// docs/pvs-api.md's example live frame carries exactly the params Live reads.
+// docs/pvs-api.md's example live frame is one the client keeps, carrying
+// exactly the params Live reads.
 func TestAPIDocFrameMatchesLiveFields(t *testing.T) {
 	doc, err := os.ReadFile("../../docs/pvs-api.md")
 	if err != nil {
@@ -17,9 +18,15 @@ func TestAPIDocFrameMatchesLiveFields(t *testing.T) {
 	}
 	_, rest, _ := strings.Cut(string(doc), "```json\n")
 	example, _, _ := strings.Cut(rest, "```")
-	var frame struct{ Params map[string]float64 }
+	var frame struct {
+		Notification string
+		Params       map[string]float64
+	}
 	if err := json.Unmarshal([]byte(example), &frame); err != nil {
 		t.Fatalf("docs/pvs-api.md's example frame: %v", err)
+	}
+	if _, ok := frame.Params["time"]; frame.Notification != "power" || !ok {
+		t.Errorf("example frame is not a power notification with a time: %s", example)
 	}
 	delete(frame.Params, "time")
 	var read []string

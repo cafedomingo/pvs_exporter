@@ -1,7 +1,9 @@
 package exporter
 
 import (
+	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"regexp"
 	"slices"
@@ -10,6 +12,7 @@ import (
 	"time"
 
 	"github.com/cafedomingo/pvs_exporter/v2/internal/pvs"
+	"github.com/cafedomingo/pvs_exporter/v2/internal/pvstest"
 )
 
 // The README, docs/pvs-api.md and the Dockerfile state these facts in prose; these tests keep
@@ -72,8 +75,8 @@ func TestDocsStateTheIntervalsAndLimits(t *testing.T) {
 		},
 		"Dockerfile": {"EXPOSE " + port},
 		"docs/pvs-api.md": {
-			"every " + spoken(coreEvery),
-			"every " + spoken(extrasEvery),
+			"[`CoreVars`](../internal/metrics/gateway.go) together every " + spoken(coreEvery),
+			"[`ExtraVars`](../internal/metrics/gateway.go) every " + spoken(extrasEvery),
 			"reads devices every " + spoken(deviceEvery),
 		},
 	}
@@ -113,13 +116,26 @@ func TestReadmeListsTheEnvironmentRead(t *testing.T) {
 	}
 }
 
-// Every metric served is named in the README's Metrics section, by name or by
-// a prefix* or *suffix pattern, and every name there is served.
+// Every metric served, with a device of each kind, is named in the README's
+// Metrics section by name or by a prefix* or *suffix pattern, and every name
+// and pattern there matches a metric served.
 func TestReadmeNamesTheMetricsServed(t *testing.T) {
+	data, err := os.ReadFile("../metrics/testdata/devices.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var devices map[string]string
+	if err := json.Unmarshal(data, &devices); err != nil {
+		t.Fatal(err)
+	}
 	served := map[string]bool{}
 	_, pushURL := newReceiver(t)
 	for _, cfg := range []Config{{}, {PushURL: pushURL}} {
-		body := scrape(t, start(t, cfg), "pvs_up 1\n", "pvs_live_connected 1\n", "pvs_meter_power_watts")
+		fake := pvstest.New(t, gateway)
+		fake.Set(devices)
+		cfg.PVSHost = fake.Host()
+		cfg.LiveURL = pvstest.Live(t, 0, liveFrame)
+		body := scrape(t, run(t, cfg), "pvs_up 1\n", "pvs_live_connected 1\n", "pvs_inverter_power_watts", "pvs_transfer_switch_info")
 		for _, m := range regexp.MustCompile(`(?m)^(pvs_\w+)`).FindAllStringSubmatch(body, -1) {
 			served[m[1]] = true
 		}
@@ -139,6 +155,17 @@ func TestReadmeNamesTheMetricsServed(t *testing.T) {
 	for _, n := range names {
 		if !served[n] {
 			t.Errorf("README names %s, which is not served", n)
+		}
+	}
+	all := slices.Collect(maps.Keys(served))
+	for _, p := range prefixes {
+		if !slices.ContainsFunc(all, func(n string) bool { return strings.HasPrefix(n, p) }) {
+			t.Errorf("README names %s*, which matches no metric served", p)
+		}
+	}
+	for _, s := range suffixes {
+		if !slices.ContainsFunc(all, func(n string) bool { return strings.HasSuffix(n, s) }) {
+			t.Errorf("README names *%s, which matches no metric served", s)
 		}
 	}
 	for n := range served {
