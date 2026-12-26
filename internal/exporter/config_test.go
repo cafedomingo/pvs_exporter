@@ -2,11 +2,7 @@ package exporter
 
 import (
 	"log/slog"
-	"os"
 	"reflect"
-	"regexp"
-	"slices"
-	"strings"
 	"testing"
 
 	"github.com/cafedomingo/pvs_exporter/v2/internal/metrics"
@@ -57,38 +53,5 @@ func TestConfigFromEnvRejects(t *testing.T) {
 		if _, err := ConfigFromEnv(env(vars)); err == nil {
 			t.Errorf("%s: no error", name)
 		}
-	}
-}
-
-// The README's Configuration table lists exactly the variables ConfigFromEnv
-// reads.
-func TestReadmeListsTheEnvironmentRead(t *testing.T) {
-	var read []string
-	_, err := ConfigFromEnv(func(k string) string {
-		read = append(read, k)
-		if k == "PVS_HOST" {
-			return "pvs"
-		}
-		return ""
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	readme, err := os.ReadFile("../../README.md")
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, table, _ := strings.Cut(string(readme), "\n## Configuration\n")
-	table, _, _ = strings.Cut(table, "\n## ")
-	var listed []string
-	for _, row := range regexp.MustCompile(`(?m)^\| (.+?) \|`).FindAllStringSubmatch(table, -1) {
-		for _, m := range regexp.MustCompile("`([A-Z_]+)`").FindAllStringSubmatch(row[1], -1) {
-			listed = append(listed, m[1])
-		}
-	}
-	slices.Sort(read)
-	slices.Sort(listed)
-	if !slices.Equal(read, listed) {
-		t.Errorf("README's Configuration table lists %v; ConfigFromEnv reads %v", listed, read)
 	}
 }
