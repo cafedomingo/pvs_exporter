@@ -1,5 +1,5 @@
-// Package release_test checks the release and CI workflows agree on the
-// platforms they build.
+// Package release_test checks that the release and CI workflows build the
+// image's platforms.
 package release_test
 
 import (

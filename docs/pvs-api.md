@@ -27,7 +27,7 @@ The exporter reads [`CoreVars`](../internal/metrics/gateway.go) together every 3
 
 One `match=/sys/devices/` returns every device as `/sys/devices/<kind>/<index>/<param>`, with kinds `inverter`, `meter`, `ess` and `transfer_switch`. Each device has a serial number `sn`, a model `prodMdlNm`, and `msmtEps`, the time of its measurement (e.g. `2026-10-14T08:25:00Z`). The PVS measures every device at once, every 5 minutes, so all devices carry the same `msmtEps` and reading more often returns the same measurement. The exporter reads devices every minute so a new measurement shows within one. Until the PVS lists a device, for example right after a reboot, the match answers 400. Shortly after a reboot it can also list a meter without `msmtEps` whose readings, lifetime energy included, are all 0; the exporter skips a device whose `msmtEps` is missing or not a time.
 
-[`deviceFields`](../internal/metrics/metrics.go) maps each numeric param the exporter reads to its metric, scaling kW, kVA, kvar to base units, and `deviceInfo` maps string params to labels.
+[`deviceFields`](../internal/metrics/metrics.go) maps each numeric param the exporter reads to its metric, scaling kW, kVA and kvar to base units, and `deviceInfo` maps string params to labels.
 
 ## Live data
 
