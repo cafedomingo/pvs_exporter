@@ -12,6 +12,7 @@ linters:
     - misspell
     - mnd
     - modernize
+    - noctx
     - nolintlint
     - staticcheck
     - unconvert
