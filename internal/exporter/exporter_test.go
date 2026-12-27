@@ -193,7 +193,7 @@ func TestRunDropsAClientThatStallsInItsHeader(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		ln := pipeListener{conns: make(chan net.Conn), done: make(chan struct{})}
 		ctx, cancel := context.WithCancel(t.Context())
-		stopped := make(chan error)
+		stopped := make(chan error, 1) // Run can still send after a t.Fatal
 		go func() { stopped <- Run(ctx, Config{PVSHost: "127.0.0.1:1", LiveURL: "ws://127.0.0.1:1"}, ln) }()
 		client, server := net.Pipe()
 		ln.conns <- server
