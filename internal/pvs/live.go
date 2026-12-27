@@ -22,7 +22,7 @@ type Frame struct {
 // does not decode. Stream returns why the connection ended.
 func Stream(ctx context.Context, url string, stall time.Duration, emit func(Frame)) error {
 	dialCtx, cancel := context.WithTimeout(ctx, stall)
-	conn, _, err := websocket.Dial(dialCtx, url, nil)
+	conn, _, err := websocket.Dial(dialCtx, url, nil) //nolint:bodyclose // Dial closes the handshake response's body itself
 	cancel()
 	if err != nil {
 		return err
