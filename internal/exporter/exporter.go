@@ -59,7 +59,7 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /metrics", e.serveMetrics)
-	srv := &http.Server{Handler: mux}
+	srv := &http.Server{Handler: mux, ReadHeaderTimeout: readHeaderTimeout}
 	go func() {
 		<-ctx.Done()
 		srv.Close()

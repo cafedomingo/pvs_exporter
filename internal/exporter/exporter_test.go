@@ -2,6 +2,7 @@ package exporter
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net"
 	"net/http"
@@ -10,6 +11,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/cafedomingo/pvs_exporter/v2/internal/pvstest"
@@ -161,4 +163,58 @@ func TestRunStopsPromptlyWhileThePVSHangs(t *testing.T) {
 	case <-time.After(2 * time.Second):
 		t.Fatal("Run still running 2s after its context ended")
 	}
+}
+
+// pipeListener serves net.Pipe connections, whose deadlines follow a synctest
+// bubble's fake clock; a real socket's would not.
+type pipeListener struct {
+	conns chan net.Conn
+	done  chan struct{}
+}
+
+func (l pipeListener) Accept() (net.Conn, error) {
+	select {
+	case c := <-l.conns:
+		return c, nil
+	case <-l.done:
+		return nil, net.ErrClosed
+	}
+}
+
+func (l pipeListener) Close() error   { close(l.done); return nil }
+func (l pipeListener) Addr() net.Addr { return pipeAddr{} }
+
+type pipeAddr struct{}
+
+func (pipeAddr) Network() string { return "pipe" }
+func (pipeAddr) String() string  { return "pipe" }
+
+func TestRunDropsAClientThatStallsInItsHeader(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ln := pipeListener{conns: make(chan net.Conn), done: make(chan struct{})}
+		ctx, cancel := context.WithCancel(t.Context())
+		stopped := make(chan error)
+		go func() { stopped <- Run(ctx, Config{PVSHost: "127.0.0.1:1", LiveURL: "ws://127.0.0.1:1"}, ln) }()
+		client, server := net.Pipe()
+		ln.conns <- server
+		start := time.Now()
+		if err := client.SetReadDeadline(start.Add(readHeaderTimeout + time.Second)); err != nil {
+			t.Fatal(err)
+		}
+
+		if _, err := io.WriteString(client, "GET /metrics HTTP/1.1\r\n"); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := client.Read(make([]byte, 1)); !errors.Is(err, io.EOF) {
+			t.Errorf("read: %v, want EOF", err)
+		}
+		if waited := time.Since(start); waited < readHeaderTimeout {
+			t.Errorf("dropped after %v, want %v", waited, readHeaderTimeout)
+		}
+
+		cancel()
+		if err := <-stopped; err != nil {
+			t.Errorf("Run: %v", err)
+		}
+	})
 }
