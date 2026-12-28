@@ -27,6 +27,8 @@ const (
 	liveRetry = 5 * time.Second
 	pushEvery = 10 * time.Second
 	unsentMax = time.Hour
+	// a scraper sends its whole header at once
+	readHeaderTimeout = 5 * time.Second
 
 	// a poll never runs into the next
 	pollTimeout = coreEvery
