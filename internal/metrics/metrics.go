@@ -9,6 +9,7 @@ const (
 	kilo    = 1000 // kW, kVA, kvar to W, VA, var
 	percent = 0.01
 	minutes = 60
+	tenths  = 10 // flash wear
 )
 
 // field maps one PVS reading to a metric.
@@ -132,6 +133,7 @@ var deviceInfo = map[string]struct {
 	"transfer_switch": {"pvs_transfer_switch_info", []infoField{{"mid_state", "midStEnum"}, {"pvd1_state", "pvd1StEnum"}}},
 }
 
+// net is positive while importing, and ess while discharging.
 var liveFields = []field{
 	{"pvs_live_power_watts", "pv_p", kilo, flow("pv")},
 	{"pvs_live_power_watts", "net_p", kilo, flow("net")},

@@ -89,7 +89,8 @@ func (p *pusher) send(ctx context.Context, body []byte) error {
 		return err
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode/100 != 2 {
+	// VictoriaMetrics answers an import with 204
+	if resp.StatusCode != http.StatusNoContent {
 		return fmt.Errorf("push answered %s", resp.Status)
 	}
 	return nil
