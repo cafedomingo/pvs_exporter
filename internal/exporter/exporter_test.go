@@ -31,7 +31,7 @@ func start(t *testing.T, cfg Config) string {
 // run runs the exporter until the test ends and returns its /metrics URL.
 func run(t *testing.T, cfg Config) string {
 	t.Helper()
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	ln, err := new(net.ListenConfig).Listen(t.Context(), "tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -50,9 +50,13 @@ func run(t *testing.T, cfg Config) string {
 // scrape fetches url until its body has every one of want, or fails after 5s.
 func scrape(t *testing.T, url string, want ...string) string {
 	t.Helper()
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, url, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
 	var body string
 	for range 250 {
-		if resp, err := http.Get(url); err == nil {
+		if resp, err := http.DefaultClient.Do(req); err == nil {
 			b, _ := io.ReadAll(resp.Body)
 			resp.Body.Close()
 			body = string(b)
@@ -136,7 +140,7 @@ func TestRunStopsPromptlyWhileThePVSHangs(t *testing.T) {
 	}))
 	t.Cleanup(hung.Close)
 	t.Cleanup(func() { close(done) })
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	ln, err := new(net.ListenConfig).Listen(t.Context(), "tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}

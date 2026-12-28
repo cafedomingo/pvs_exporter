@@ -2,20 +2,31 @@ version: "2"
 
 linters:
   enable:
+    - bodyclose
     - errcheck
+    - errorlint
+    - fatcontext
     - goconst
     - govet
     - ineffassign
     - misspell
+    - mnd
+    - modernize
+    - noctx
+    - nolintlint
     - staticcheck
     - unconvert
     - unused
+    - usestdlibvars
 
   settings:
     errcheck:
       exclude-functions:
         # closing without a handshake has nothing worth reporting
         - (*github.com/coder/websocket.Conn).CloseNow
+    mnd:
+      ignored-functions:
+        - ^strconv\.
 
   exclusions:
     presets:
